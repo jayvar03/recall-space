@@ -13,9 +13,7 @@ Recall Space transforms YouTube videos and audio/video files into searchable tra
 <!-- Replace the link below with your Google Drive image or preview link:    -->
 <!-- ======================================================================== -->
 
-![Recall Space Main UI](https://drive.google.com/file/d/1PGSR-FcooXaEneAhKREuigxTBWKOIqfC/view?usp=sharing)
-
-> *Replace `YOUR_GOOGLE_DRIVE_IMAGE_LINK_HERE` with your image URL / Google Drive link.*
+![Recall Space Main UI](https://drive.google.com/uc?export=view&id=1PGSR-FcooXaEneAhKREuigxTBWKOIqfC)
 
 ---
 
@@ -48,39 +46,22 @@ Recall Space transforms YouTube videos and audio/video files into searchable tra
 ## 🏗️ System Architecture & Workflow
 
 ```mermaid
-graph TD
-    subgraph Frontend["Frontend Client (React + Vite + Framer Motion)"]
-        UI["Dashboard & Source Input"]
-        PipelineUI["Agent Pipeline & SSE Logs"]
-        ResultsUI["Results Workspace & RAG Chat"]
-    end
+flowchart TB
 
-    subgraph Backend["Backend Server (FastAPI)"]
-        API["FastAPI Router & Endpoints"]
-        SessionService["Session State & Event Manager"]
-        
-        subgraph Pipeline["5-Stage AI Pipeline"]
-            A1["01. Input Agent (Audio Download & Chunking)"]
-            A2["02. Transcription Agent (Whisper / Sarvam AI)"]
-            A3["03. Title Agent (Mistral LLM)"]
-            A4["04. Summary Agent (Mistral LLM Synthesis)"]
-            A5["05. Knowledge Agent (Embeddings & ChromaDB)"]
-        end
-    end
+    A["🖥️ React Frontend"] --> B["⚡ FastAPI Backend"]
 
-    UI -->|POST /api/analyze| API
-    API --> SessionService
-    SessionService -->|Background Thread| A1
-    A1 --> A2
-    A2 --> A3
-    A3 --> A4
-    A4 --> A5
-    
-    SessionService -.->|Server-Sent Events Stream| PipelineUI
-    A5 -->|Complete & Persist| SessionService
-    PipelineUI -->|Redirect on Complete| ResultsUI
-    ResultsUI -->|POST /api/analyze/chat| API
-    API -->|RAG Vector Query| A5
+    B --> C["🤖 AI Processing Pipeline"]
+
+    C --> C1["Input"]
+    C1 --> C2["Transcription"]
+    C2 --> C3["Title & Summary"]
+    C3 --> C4["Knowledge / Embeddings"]
+
+    C4 --> D[("🗄️ ChromaDB")]
+
+    B -->|"RAG Query"| D
+    D -->|"Relevant Context"| B
+    B -->|"Grounded Response"| A
 ```
 
 ---
