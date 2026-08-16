@@ -13,7 +13,7 @@ Recall Space transforms YouTube videos and audio/video files into searchable tra
 <!-- Replace the link below with your Google Drive image or preview link:    -->
 <!-- ======================================================================== -->
 
-![Recall Space Main UI](YOUR_GOOGLE_DRIVE_IMAGE_LINK_HERE)
+![Recall Space Main UI](https://drive.google.com/file/d/1PGSR-FcooXaEneAhKREuigxTBWKOIqfC/view?usp=sharing)
 
 > *Replace `YOUR_GOOGLE_DRIVE_IMAGE_LINK_HERE` with your image URL / Google Drive link.*
 
@@ -48,36 +48,39 @@ Recall Space transforms YouTube videos and audio/video files into searchable tra
 ## 🏗️ System Architecture & Workflow
 
 ```mermaid
-flowchart TD
-    subgraph Client ["Frontend (React + Vite + Tailwind + Framer Motion)"]
-        UI[Dashboard / Source Input]
-        PipelineUI[Agent Pipeline & Live SSE Logs]
-        ResultsUI[Results Workspace: Summary, Transcript & RAG Chat]
+graph TD
+    subgraph Frontend["Frontend Client (React + Vite + Framer Motion)"]
+        UI["Dashboard & Source Input"]
+        PipelineUI["Agent Pipeline & SSE Logs"]
+        ResultsUI["Results Workspace & RAG Chat"]
     end
 
-    subgraph Backend ["Backend (FastAPI Engine)"]
-        API[FastAPI Router & Endpoints]
-        SessionService[Session & Event State Manager]
+    subgraph Backend["Backend Server (FastAPI)"]
+        API["FastAPI Router & Endpoints"]
+        SessionService["Session State & Event Manager"]
         
-        subgraph Pipeline ["5-Stage Multi-Agent Pipeline"]
-            Agent1["01. Input Agent\n(yt-dlp / FFmpeg Audio Extractor & Chunking)"]
-            Agent2["02. Transcription Agent\n(Whisper / Sarvam AI STT)"]
-            Agent3["03. Title Agent\n(Mistral LLM)"]
-            Agent4["04. Summary Agent\n(Mistral LLM Sectional Synthesis)"]
-            Agent5["05. Knowledge Agent\n(Sentence Transformers Embeddings + ChromaDB)"]
+        subgraph Pipeline["5-Stage AI Pipeline"]
+            A1["01. Input Agent (Audio Download & Chunking)"]
+            A2["02. Transcription Agent (Whisper / Sarvam AI)"]
+            A3["03. Title Agent (Mistral LLM)"]
+            A4["04. Summary Agent (Mistral LLM Synthesis)"]
+            A5["05. Knowledge Agent (Embeddings & ChromaDB)"]
         end
     end
 
     UI -->|POST /api/analyze| API
     API --> SessionService
-    SessionService -->|Background Thread| Agent1
-    Agent1 --> Agent2 --> Agent3 --> Agent4 --> Agent5
+    SessionService -->|Background Thread| A1
+    A1 --> A2
+    A2 --> A3
+    A3 --> A4
+    A4 --> A5
     
-    SessionService -.->|Server-Sent Events /api/analyze/{id}/events| PipelineUI
-    Agent5 -->|Complete & Persist| SessionService
-    PipelineUI -->|Auto Redirect on Completion| ResultsUI
-    ResultsUI -->|POST /api/analyze/{id}/chat| API
-    API -->|Similarity Search & RAG Context| Agent5
+    SessionService -.->|Server-Sent Events Stream| PipelineUI
+    A5 -->|Complete & Persist| SessionService
+    PipelineUI -->|Redirect on Complete| ResultsUI
+    ResultsUI -->|POST /api/analyze/chat| API
+    API -->|RAG Vector Query| A5
 ```
 
 ---
